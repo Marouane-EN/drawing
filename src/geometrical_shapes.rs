@@ -77,9 +77,9 @@ pub struct Line {
 
 impl Line {
     /// Create a line between two given points
-    pub fn new(a: &Point, b: &Point) -> Line {
-        Line { a: a.clone(), b: b.clone() }
-    }
+    //pub fn new(a: &Point, b: &Point) -> Line {
+      //  Line { a: a.clone(), b: b.clone() }
+    //}
     /// Generate a line with random endpoints within given dimensions
     pub fn random(w: i32, h: i32) -> Line {
         Line {
@@ -161,6 +161,79 @@ impl Drawable for Rectangle {
         );
         draw_line(self.bottom_right.0, self.bottom_right.1, top_right.0, top_right.1, image, color);
     }
+}
+
+/********************* Circle ********************/
+#[derive(Clone, Debug)]
+pub struct Circle {
+    pub center: Point,
+    pub radius: i32,
+    pub color: Color,
+}
+
+impl Circle {
+    pub fn new(center: Point, radius: i32) -> Self {
+        Self { center, radius, color: Self::color() }
+    }
+
+    pub fn random(width: i32, height: i32) -> Self {
+        let mut rng = rand::thread_rng();
+        Self::new(
+            Point::random(width, height),
+            rng.gen_range(0..width.min(height) / 2),
+        )
+    }
+}
+
+impl Drawable for Circle {
+    fn draw(&self, image: &mut Image) {
+        let cx = self.center.0;
+        let cy = self.center.1;
+        let r = self.radius;
+        let color = self.color.clone();
+
+        // Using Bresenham's circle algorithm
+        let mut x = 0;
+        let mut y = r;
+        let mut d = 3 - 2 * r;
+
+        while y >= x {
+            // Draw eight symmetric points
+            if cx + x >= 0 && cx + x < image.width && cy + y >= 0 && cy + y < image.height {
+                image.display(cx + x, cy + y, color.clone());
+            }
+            if cx + x >= 0 && cx + x < image.width && cy - y >= 0 && cy - y < image.height {
+                image.display(cx + x, cy - y, color.clone());
+            }
+            if cx - x >= 0 && cx - x < image.width && cy + y >= 0 && cy + y < image.height {
+                image.display(cx - x, cy + y, color.clone());
+            }
+            if cx - x >= 0 && cx - x < image.width && cy - y >= 0 && cy - y < image.height {
+                image.display(cx - x, cy - y, color.clone());
+            }
+            if cx + y >= 0 && cx + y < image.width && cy + x >= 0 && cy + x < image.height {
+                image.display(cx + y, cy + x, color.clone());
+            }
+            if cx + y >= 0 && cx + y < image.width && cy - x >= 0 && cy - x < image.height {
+                image.display(cx + y, cy - x, color.clone());
+            }
+            if cx - y >= 0 && cx - y < image.width && cy + x >= 0 && cy + x < image.height {
+                image.display(cx - y, cy + x, color.clone());
+            }
+            if cx - y >= 0 && cx - y < image.width && cy - x >= 0 && cy - x < image.height {
+                image.display(cx - y, cy - x, color.clone());
+            }
+
+            if d <= 0 {
+                d += 4 * x + 6;
+            } else {
+                d += 4 * (x - y) + 10;
+                y -= 1;
+            }
+            x += 1;
+        }
+    }
+
 }
 
 /// Draw a line from (x0, y0) to (x1, y1) using the Digital Differential Analyzer (DDA) algorithm
